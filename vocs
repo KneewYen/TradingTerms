@@ -1,2 +1,100 @@
-VAL : value area low
-VAH : value area high
+Trigger: where it triggers , when 
+Trade: where to buy 
+
+
+#Purpose of the indicator : calculate volume profiles on higher timeframes (daily , weekly , monthly ...)
+ - Point of control : Price level with highest traded volume (ta barre noire )
+ - VAL : value area low
+ - VAH : value area high 
+ - Profile High / Low : Highest or lowest prices in the selected profile period
+
+#Input Parameters : 
+ValueAreaPercentage = 70: Defines what % of volume is considered "value area" (typical = 70%).
+
+ProfileResolution = 50: Number of price levels the volume profile is divided into (more = smoother profile, but heavier).
+
+ProfileTimeframe = PERIOD_D1: Timeframe for calculating profile (daily by default, but can be H1, W1, etc.).
+
+ShowVisualElements = true: Whether to plot lines/arrows on the chart.
+
+
+#POCBuffer: Line for Point of Control.
+
+VAHighBuffer: Value Area High line.
+
+VALowBuffer: Value Area Low line.
+
+ProfileHighBuffer: Period high.
+
+ProfileLowBuffer: Period low.
+
+SignalBuffer: Arrows for buy/sell retracement signals.
+
+⚙️ Initialization (OnInit)
+
+Sets up buffers and plotting styles (colors, line types, labels).
+
+Decides how many bars to calculate per profile period (e.g. 1 for daily, 4 for weekly, etc.).
+
+🔄 Main Calculation (OnCalculate)
+
+Each new bar on the chosen ProfileTimeframe triggers:
+
+Check if new profile period started (using iTime).
+
+Calculate profile levels by calling CalculateVolumeProfile().
+
+Fill buffers so all chart bars display the same profile levels.
+
+Check open price position relative to VA/POC/Profile levels:
+
+If open inside Value Area → “No signal.”
+
+If open above VA but below Profile High → Potential buy on retracement to POC.
+
+If open below VA but above Profile Low → Potential sell on retracement to POC.
+
+If open above Profile High → Possible upside breakout.
+
+If open below Profile Low → Possible downside breakout.
+
+If ShowVisualElements is true, arrows are plotted when price touches the POC (retracement signal).
+
+📐 Volume Profile Calculation (CalculateVolumeProfile)
+
+Divide price range (high-low of profile period) into ProfileResolution steps (price bins).
+
+Loop over all M1 bars inside the profile period → aggregate tick volumes at each price bin.
+
+Find POC = price with maximum volume.
+
+Calculate Value Area:
+
+Start from POC.
+
+Expand up and down until 70% of volume is included.
+
+Those become VA High / VA Low.
+
+🛠 Example Use Cases (built into comments)
+
+Intraday trading: Profile on H1, trade M15 retracements.
+
+Swing trading: Profile on D1, trade H4 retracements.
+
+Position trading: Profile on W1, trade D1 retracements.
+
+✅ Summary
+
+This indicator is a Volume Profile–based strategy tool that:
+
+Builds profiles from higher timeframes using M1 data for accuracy.
+
+Shows key market structure levels (POC, VAH, VAL, profile extremes).
+
+Generates trade ideas:
+
+Retracement entries (to POC) when open is outside value area.
+
+Breakout warnings when open is outside profile extremes.
+
